@@ -1,0 +1,7 @@
+# Python & Manim
+__pycache__
+.venv/
+media/
+
+# IDE
+.vscode
