@@ -1,17 +1,8 @@
-from manim import RIGHT, Scene, smooth
+from manim import *
 
-from components.cubes import (
-    DATA_SLOTS,
-    PARITY_SLOTS,
-    boxes_of,
-    labels_of,
-    make_data_cubes,
-    make_parity_cubes,
-    place_in_slots,
-    slot_positions,
-)
-from components.motion import appear, write
-from components.style import CUBE_SPACING
+from components.cubes import *
+from components.motion import *
+from components.style import *
 
 
 class DataBitsIntro(Scene):

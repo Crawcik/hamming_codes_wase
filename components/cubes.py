@@ -1,21 +1,8 @@
 import numpy as np
-from manim import ORIGIN, RIGHT, UP, MathTex, RoundedRectangle, VGroup
-from manim.typing import Point3D
+from manim import *
+from manim.typing import *
 
-from components.style import (
-    BORDER_WIDTH,
-    CUBE_CORNER_RADIUS,
-    CUBE_FILL_COLOR,
-    CUBE_SIZE,
-    CUBE_SPACING,
-    DATA_COLOR,
-    LABEL_FONT_SIZE,
-    PARITY_COLOR,
-    PARITY_SYMBOL_OFFSET,
-    POSITION_BUFF,
-    POSITION_COLOR,
-    POSITION_FONT_SIZE,
-)
+from components.style import *
 
 # Hamming(7,4) layout: p1 p2 d1 p3 d2 d3 d4
 SLOT_COUNT = 7
@@ -104,4 +91,22 @@ def make_position_numbers(cubes: VGroup) -> VGroup:
             make_position_number(i).next_to(cube, UP, buff=POSITION_BUFF)
             for i, cube in enumerate(cubes, start=1)
         )
+    )
+
+def parity_cubes_of(row: VGroup) -> VGroup:
+    return VGroup(*(row[slot] for slot in PARITY_SLOTS))
+
+
+def data_cubes_of(row: VGroup) -> VGroup:
+    return VGroup(*(row[slot] for slot in DATA_SLOTS))
+
+
+def make_bit(value: int, color: str) -> MathTex:
+    return MathTex(str(value), color=color, font_size=LABEL_FONT_SIZE)
+
+
+def make_bits_in(cubes: VGroup, bits: list[int], color: str) -> VGroup:
+    """One bit value centered inside each cube."""
+    return VGroup(
+        *(make_bit(bit, color).move_to(cube[0].get_center()) for cube, bit in zip(cubes, bits))
     )
