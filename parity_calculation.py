@@ -39,7 +39,8 @@ class ParityCalculation(Scene):
         data_cubes = data_cubes_of(row)
         parity_cubes = parity_cubes_of(row)
         skipped_data_index = (len(data_bits) - 2) - parity_index
-        skipped_box = boxes_of(data_cubes)[skipped_data_index]
+        data_boxes = boxes_of(data_cubes)
+        skipped_box = data_boxes[skipped_data_index]
         previous_bit = None
 
         right_bit = make_bit(0, PARITY_COLOR).scale(1.5).next_to(xor_text, RIGHT)
@@ -56,7 +57,13 @@ class ParityCalculation(Scene):
 
             if previous_bit is not None:
                 animations.append(FadeOut(previous_bit, run_time=0.5))
-            animations.append(drop_down(next_bit))
+            parity_result = make_bit(parity, PARITY_COLOR).scale(1.5).move_to(right_bit)
+            animations.append(LaggedStart(
+                drop_down(next_bit),
+                Transform(right_bit, parity_result),
+                lag_ratio=0.3,
+            ))
+            animations.append(FadeToColor(data_boxes[idx], GREEN, rate_func=there_and_back))
             self.play(animations)
 
             previous_bit = next_bit
