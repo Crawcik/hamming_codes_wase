@@ -5,8 +5,6 @@ from components.cubes import *
 from components.motion import *
 from components.style import *
 
-HALF_CENTER = config.frame_height / 5
-
 class ParityCalculation(Scene):
     def construct(self):
         data_bits = [1, 1, 0, 1]

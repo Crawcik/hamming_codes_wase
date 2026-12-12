@@ -2,7 +2,11 @@ import numpy as np
 from manim import *
 from manim.typing import *
 
+from components.math import *
 from components.style import *
+
+HALF_CENTER = config.frame_height / 5
+FRAME_MARGIN = 0.8
 
 # Hamming(7,4) layout: p1 p2 d1 p3 d2 d3 d4
 SLOT_COUNT = 7
@@ -84,14 +88,86 @@ def make_position_number(position: int) -> MathTex:
     return MathTex(str(position), color=POSITION_COLOR, font_size=POSITION_FONT_SIZE)
 
 
-def make_position_numbers(cubes: VGroup) -> VGroup:
-    """Numbers 1..n placed above each cube."""
+def make_position_numbers(cubes: VGroup, start: int = 1) -> VGroup:
+    """Numbers start..start+n-1 placed above each cube."""
     return VGroup(
         *(
             make_position_number(i).next_to(cube, UP, buff=POSITION_BUFF)
-            for i, cube in enumerate(cubes, start=1)
+            for i, cube in enumerate(cubes, start=start)
         )
     )
+
+
+def extended_color_for(position: int) -> str:
+    """Extended Hamming layout: 0 is the overall parity, powers of two are parity, rest data."""
+    if position == 0:
+        return EXTRA_PARITY_COLOR
+    if is_power_of_two(position):
+        return PARITY_COLOR
+    return DATA_COLOR
+
+
+def make_box_row(colors: list[str]) -> VGroup:
+    return VGroup(*(make_box(color) for color in colors)).arrange(RIGHT, buff=CUBE_SPACING)
+
+
+def fit_to_frame(group: VGroup) -> VGroup:
+    """Shrink a group so it fits horizontally inside the frame."""
+    max_width = config.frame_width - 2 * FRAME_MARGIN
+    if group.width > max_width:
+        group.scale_to_fit_width(max_width)
+    return group
+
+
+def make_highlight(target: Mobject) -> SurroundingRectangle:
+    highlight = SurroundingRectangle(
+        target,
+        color=HIGHLIGHT_COLOR,
+        buff=HIGHLIGHT_BUFF,
+        corner_radius=HIGHLIGHT_CORNER_RADIUS,
+        fill_color=HIGHLIGHT_COLOR,
+        fill_opacity=HIGHLIGHT_OPACITY,
+        stroke_width=BORDER_WIDTH,
+    )
+    highlight.set_z_index(-1)
+    return highlight
+
+
+def column_of(row: VGroup, positions: VGroup, index: int) -> VGroup:
+    return VGroup(row[index], positions[index])
+
+
+def make_column_highlights(row: VGroup, positions: VGroup, mask: int) -> VGroup:
+    """One highlight per run of columns whose position has the `mask` bit set."""
+    return VGroup(
+        *(
+            make_highlight(VGroup(*(column_of(row, positions, i) for i in run)))
+            for run in runs_with_bit(len(row), mask)
+        )
+    )
+
+
+def make_fitted_bit(value: int, box: Mobject, color: str) -> MathTex:
+    """Bit sized relative to its box, so it fits even in a scaled-down row."""
+    bit = make_bit(value, color)
+    bit.scale_to_fit_height(box.height * BIT_HEIGHT_RATIO)
+    return bit.move_to(box.get_center())
+
+
+def make_extended_bits_in(row: VGroup, bits: list[int]) -> VGroup:
+    """Bits placed in an extended row, each colored by its position's role."""
+    return VGroup(
+        *(
+            make_fitted_bit(bit, box, POSITION_COLOR)
+            for position, (box, bit) in enumerate(zip(row, bits))
+        )
+    )
+
+
+def make_extended_row(total_bits: int) -> VGroup:
+    """Boxes 0..total_bits-1 colored by their role in extended Hamming code."""
+    colors = [extended_color_for(position) for position in range(total_bits)]
+    return fit_to_frame(make_box_row(colors))
 
 def parity_cubes_of(row: VGroup) -> VGroup:
     return VGroup(*(row[slot] for slot in PARITY_SLOTS))
