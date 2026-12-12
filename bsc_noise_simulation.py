@@ -14,10 +14,10 @@ Usage:
 
 import argparse
 import csv
-import math
 import random
 import sys
 
+from components.channel import *
 from components.hamming import *
 
 MIN_PARITY_BITS = 3
@@ -119,22 +119,6 @@ def encode_chunks(chunks):
 
 
 # --- channel ---------------------------------------------------------------
-
-def flip_positions(rng, total_bits, noise):
-    """Yield sorted positions of flipped bits (geometric gaps between flips)."""
-    if noise <= 0.0:
-        return
-    if noise >= 1.0:
-        yield from range(total_bits)
-        return
-    log_keep = math.log(1.0 - noise)
-    position = -1
-    while True:
-        position += 1 + int(math.log(1.0 - rng.random()) / log_keep)
-        if position >= total_bits:
-            return
-        yield position
-
 
 def group_by_block(positions, block_size):
     """Yield (block_index, [offsets]) for consecutive flips in the same block."""
