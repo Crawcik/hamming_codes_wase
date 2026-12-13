@@ -2,7 +2,7 @@
 
 # Kody hamminga - prezentacja funkcjonalności
 
-Wykonane przez: Jan Łopatka, Andrzej Jędrzejczak
+Wykonane przez: Jan Łopatka, Andrzej Stefaniak
 
 Projekt demonstruje zasady i funkcjonalność *kodów hamminga* poprzez prezentację animowaną i przez implementację.
 Przykodowane animacje prezentują działanie *kodu hamminga* za pomocą paczki **Manim** połączoną razem z **LaTeX**.
